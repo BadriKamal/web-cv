@@ -1,0 +1,46 @@
+---
+import { actions } from 'astro:actions';
+import { asc, db, Skill } from 'astro:db';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+
+const skills = await db.select().from(Skill).orderBy(asc(Skill.sortOrder));
+---
+
+<DashboardLayout title="Skills">
+  <form action={actions.cv.skillAdd} method="POST" class="grid gap-4 rounded-2xl border border-slate-200 p-4 md:grid-cols-2">
+    <div>
+      <label class="label">Skill Name</label>
+      <input class="input" name="name" required />
+    </div>
+    <div>
+      <label class="label">Category</label>
+      <input class="input" name="category" placeholder="Frontend" required />
+    </div>
+    <div>
+      <label class="label">Level</label>
+      <input class="input" name="level" placeholder="Advanced" required />
+    </div>
+    <div>
+      <label class="label">Sort Order</label>
+      <input class="input" name="sortOrder" type="number" value="0" required />
+    </div>
+    <div class="md:col-span-2">
+      <button class="btn-primary">Tambah Skill</button>
+    </div>
+  </form>
+
+  <div class="mt-6 grid gap-3 md:grid-cols-2">
+    {skills.map((item) => (
+      <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+        <div>
+          <p class="font-semibold text-slate-900">{item.name}</p>
+          <p class="text-xs text-slate-500">{item.category} - {item.level}</p>
+        </div>
+        <form action={actions.cv.skillDelete} method="POST">
+          <input type="hidden" name="id" value={item.id} />
+          <button class="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-600">Hapus</button>
+        </form>
+      </div>
+    ))}
+  </div>
+</DashboardLayout>

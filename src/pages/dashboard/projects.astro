@@ -1,0 +1,65 @@
+---
+import { actions } from 'astro:actions';
+import { asc, db, Project } from 'astro:db';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+
+const projects = await db.select().from(Project).orderBy(asc(Project.sortOrder));
+---
+
+<DashboardLayout title="Projects">
+  <form action={actions.cv.projectAdd} method="POST" class="grid gap-4 rounded-2xl border border-slate-200 p-4 md:grid-cols-2">
+    <div>
+      <label class="label">Title</label>
+      <input class="input" name="title" required />
+    </div>
+    <div>
+      <label class="label">Sort Order</label>
+      <input class="input" name="sortOrder" type="number" value="0" required />
+    </div>
+    <div class="md:col-span-2">
+      <label class="label">Summary (ID)</label>
+      <textarea class="input min-h-20" name="summaryId" required></textarea>
+    </div>
+    <div class="md:col-span-2">
+      <label class="label">Summary (EN)</label>
+      <textarea class="input min-h-20" name="summaryEn" required></textarea>
+    </div>
+    <div>
+      <label class="label">Stack</label>
+      <input class="input" name="stack" placeholder="Astro, TypeScript" />
+    </div>
+    <div>
+      <label class="label">Featured</label>
+      <select class="input" name="featured">
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+    </div>
+    <div>
+      <label class="label">Repo URL</label>
+      <input class="input" name="repoUrl" />
+    </div>
+    <div>
+      <label class="label">Demo URL</label>
+      <input class="input" name="demoUrl" />
+    </div>
+    <div class="md:col-span-2">
+      <button class="btn-primary">Tambah Project</button>
+    </div>
+  </form>
+
+  <div class="mt-6 space-y-3">
+    {projects.map((item) => (
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
+        <div>
+          <p class="font-semibold text-slate-900">{item.title}</p>
+          <p class="text-xs text-slate-500">{item.stack}</p>
+        </div>
+        <form action={actions.cv.projectDelete} method="POST">
+          <input type="hidden" name="id" value={item.id} />
+          <button class="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-600">Hapus</button>
+        </form>
+      </div>
+    ))}
+  </div>
+</DashboardLayout>

@@ -1,0 +1,46 @@
+---
+import { actions } from 'astro:actions';
+import { asc, Contact, db } from 'astro:db';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+
+const contacts = await db.select().from(Contact).orderBy(asc(Contact.sortOrder));
+---
+
+<DashboardLayout title="Contact">
+  <form action={actions.cv.contactAdd} method="POST" class="grid gap-4 rounded-2xl border border-slate-200 p-4 md:grid-cols-2">
+    <div>
+      <label class="label">Platform</label>
+      <input class="input" name="platform" placeholder="GitHub" required />
+    </div>
+    <div>
+      <label class="label">Label</label>
+      <input class="input" name="label" placeholder="@username" required />
+    </div>
+    <div>
+      <label class="label">URL</label>
+      <input class="input" name="url" placeholder="https://..." required />
+    </div>
+    <div>
+      <label class="label">Sort Order</label>
+      <input class="input" name="sortOrder" type="number" value="0" required />
+    </div>
+    <div class="md:col-span-2">
+      <button class="btn-primary">Tambah Contact</button>
+    </div>
+  </form>
+
+  <div class="mt-6 space-y-3">
+    {contacts.map((item) => (
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
+        <div>
+          <p class="font-semibold text-slate-900">{item.platform}</p>
+          <a href={item.url} class="text-xs text-slate-500" target="_blank" rel="noreferrer">{item.label}</a>
+        </div>
+        <form action={actions.cv.contactDelete} method="POST">
+          <input type="hidden" name="id" value={item.id} />
+          <button class="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-600">Hapus</button>
+        </form>
+      </div>
+    ))}
+  </div>
+</DashboardLayout>

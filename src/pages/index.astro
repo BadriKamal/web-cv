@@ -1,0 +1,21 @@
+---
+import EditorialCv from '../components/sections/EditorialCv.astro';
+import { getCvData } from '../lib/cv-data';
+import Layout from '../layouts/Layout.astro';
+
+const cvData = await getCvData();
+---
+
+<Layout title={`${cvData.profile?.name ?? 'Website CV'} | CV`} lang="id">
+  <EditorialCv
+    locale="id"
+    switchHref="/en"
+    switchLabel="EN"
+    profile={cvData.profile}
+    experiences={cvData.experiences}
+    projects={cvData.projects}
+    skills={cvData.skills}
+    educations={cvData.educations}
+    contacts={cvData.contacts}
+  />
+</Layout>

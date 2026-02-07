@@ -1,0 +1,62 @@
+---
+import { actions } from 'astro:actions';
+import { asc, db, Education } from 'astro:db';
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+
+const educations = await db.select().from(Education).orderBy(asc(Education.sortOrder));
+---
+
+<DashboardLayout title="Education">
+  <form action={actions.cv.educationAdd} method="POST" class="grid gap-4 rounded-2xl border border-slate-200 p-4 md:grid-cols-2">
+    <div>
+      <label class="label">School</label>
+      <input class="input" name="school" required />
+    </div>
+    <div>
+      <label class="label">Sort Order</label>
+      <input class="input" name="sortOrder" type="number" value="0" required />
+    </div>
+    <div>
+      <label class="label">Degree (ID)</label>
+      <input class="input" name="degreeId" required />
+    </div>
+    <div>
+      <label class="label">Degree (EN)</label>
+      <input class="input" name="degreeEn" required />
+    </div>
+    <div>
+      <label class="label">Start Year</label>
+      <input class="input" name="startYear" placeholder="2018" required />
+    </div>
+    <div>
+      <label class="label">End Year</label>
+      <input class="input" name="endYear" placeholder="2022" />
+    </div>
+    <div class="md:col-span-2">
+      <label class="label">Description (ID)</label>
+      <textarea class="input min-h-20" name="descriptionId"></textarea>
+    </div>
+    <div class="md:col-span-2">
+      <label class="label">Description (EN)</label>
+      <textarea class="input min-h-20" name="descriptionEn"></textarea>
+    </div>
+    <div class="md:col-span-2">
+      <button class="btn-primary">Tambah Education</button>
+    </div>
+  </form>
+
+  <div class="mt-6 space-y-3">
+    {educations.map((item) => (
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
+        <div>
+          <p class="font-semibold text-slate-900">{item.degreeId}</p>
+          <p class="text-xs text-slate-500">{item.school} ({item.startYear} - {item.endYear})</p>
+        </div>
+        <form action={actions.cv.educationDelete} method="POST">
+          <input type="hidden" name="id" value={item.id} />
+          <button class="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-600">Hapus</button>
+        </form>
+      </div>
+    ))}
+  </div>
+</DashboardLayout>
