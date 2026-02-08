@@ -11,6 +11,7 @@ import {
 } from "astro:db";
 import { z } from "astro:schema";
 import { invalidateCvDataCache } from "../lib/cv-data";
+import { getValidSession, readSessionCookie } from "../lib/session";
 
 type AstroCookies = {
   get: (key: string) => { value: string } | undefined;
@@ -34,9 +35,9 @@ const requireText = (value: unknown, label: string): string => {
   return cleaned;
 };
 
-const ensureSession = (cookies: AstroCookies): void => {
-  const session = cookies.get("session");
-  if (!session?.value) {
+const ensureSession = async (cookies: AstroCookies): Promise<void> => {
+  const session = await getValidSession(readSessionCookie(cookies));
+  if (!session) {
     throw new ActionError({
       code: "UNAUTHORIZED",
       message: "Sesi tidak valid. Silakan login ulang.",
@@ -48,7 +49,7 @@ const runMutation = async (
   cookies: AstroCookies,
   mutation: () => Promise<void>,
 ) => {
-  ensureSession(cookies);
+  await ensureSession(cookies);
   await mutation();
   invalidateCvDataCache();
   return { success: true };

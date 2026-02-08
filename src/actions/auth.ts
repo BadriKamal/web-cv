@@ -2,6 +2,12 @@ import { defineAction } from "astro:actions";
 import { db, eq, User } from "astro:db";
 import { z } from "astro:schema";
 import bcrypt from "bcryptjs";
+import {
+  clearSession,
+  clearUserSessions,
+  createSession,
+  readSessionCookie,
+} from "../lib/session";
 
 export const auth = {
   login: defineAction({
@@ -24,13 +30,8 @@ export const auth = {
         };
       }
 
-      cookies.set("session", "active", {
-        path: "/",
-        httpOnly: true,
-        secure: import.meta.env.PROD,
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 7,
-      });
+      await clearUserSessions(user.id);
+      await createSession(user.id, cookies);
 
       cookies.set("admin_user", user.username, {
         path: "/",
@@ -46,7 +47,7 @@ export const auth = {
   logout: defineAction({
     accept: "form",
     handler: async (_, { cookies }) => {
-      cookies.delete("session", { path: "/" });
+      await clearSession(readSessionCookie(cookies), cookies);
       cookies.delete("admin_user", { path: "/" });
       return { success: true };
     },

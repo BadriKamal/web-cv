@@ -8,6 +8,15 @@ const User = defineTable({
   },
 });
 
+const Session = defineTable({
+  columns: {
+    id: column.number({ primaryKey: true }),
+    token: column.text({ unique: true }),
+    userId: column.number(),
+    expiresAt: column.number(),
+  },
+});
+
 const Profile = defineTable({
   columns: {
     id: column.number({ primaryKey: true }),
@@ -92,6 +101,7 @@ const Contact = defineTable({
 export default defineDb({
   tables: {
     User,
+    Session,
     Profile,
     Experience,
     Project,
