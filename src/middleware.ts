@@ -1,15 +1,22 @@
 import { defineMiddleware } from "astro:middleware";
+import {
+  clearSession,
+  getValidSession,
+  readSessionCookie,
+} from "./lib/session";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const isDashboardRoute = context.url.pathname.startsWith("/dashboard");
   const isLoginRoute = context.url.pathname.startsWith("/login");
-  const session = context.cookies.get("session");
+  const sessionToken = readSessionCookie(context.cookies);
+  const session = await getValidSession(sessionToken);
 
-  if (isDashboardRoute && !session?.value) {
+  if (isDashboardRoute && !session) {
+    await clearSession(sessionToken, context.cookies);
     return context.redirect("/login");
   }
 
-  if (isLoginRoute && session?.value) {
+  if (isLoginRoute && session) {
     return context.redirect("/dashboard");
   }
 

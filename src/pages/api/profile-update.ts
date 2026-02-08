@@ -1,16 +1,13 @@
 import type { APIRoute } from "astro";
 import { db, eq, Profile } from "astro:db";
 import { invalidateCvDataCache } from "../../lib/cv-data";
+import {
+  getValidSession,
+  readSessionCookieFromHeader,
+} from "../../lib/session";
 
 const text = (value: FormDataEntryValue | null): string =>
   typeof value === "string" ? value.trim() : "";
-
-const hasSession = (cookie: string | null | undefined): boolean => {
-  if (!cookie) {
-    return false;
-  }
-  return cookie.split(";").some((chunk) => chunk.trim().startsWith("session="));
-};
 
 const isAllowedAvatar = (value: string): boolean => {
   if (!value) {
@@ -33,7 +30,10 @@ const bad = (message: string): Response =>
   });
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!hasSession(request.headers.get("cookie"))) {
+  const session = await getValidSession(
+    readSessionCookieFromHeader(request.headers.get("cookie")),
+  );
+  if (!session) {
     return new Response(null, {
       status: 303,
       headers: { location: "/login" },
